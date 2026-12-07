@@ -74,6 +74,8 @@ async function noOverflow(label) {
 }
 
 async function screenshot(name) {
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForFunction(() => window.scrollY === 0);
   await noOverflow(name);
   await page.screenshot({ path: join(artifacts, name + '.png'), fullPage: true, animations: 'disabled' });
   report.screenshots.push(name + '.png');
