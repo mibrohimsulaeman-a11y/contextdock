@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "source": "User-owned KnowledgeHub/obsidian-kubantu source snapshot",
+  "files": {
+    "src/mcp.js": {
+      "sha256": "23b7a67ab96ccbc2cfa7b32b1627923233440c858aadd74ddd33ede3e931099f",
+      "bytes": 27510,
+      "derivedSha256": "dd4b6dcd47c6ede0c8f11b5a49fd2f8223ab0574d71db52d853c941dc915e507"
+    },
+    "src/vault.js": {
+      "sha256": "f1762e34702263cc7e7fc76d20fb162b6bcfa2f90580d83f0157c1f0dc7a9875",
+      "bytes": 14507,
+      "derivedSha256": "89cdfc418b0da3494507ac6951ac73c124399329ccce5132ffcf693d826d0fe5"
+    },
+    "src/memory/store.mjs": {
+      "sha256": "b70ba273ec322fed6be82044caa413f6b5d68b9dc87ff1dceb4a7cd5b9e19dd8",
+      "bytes": 20906,
+      "derivedSha256": "20f4e8868e80272797101e9be4eedaf17ff80dac86f49d3b811250ccb8b0f78e"
+    },
+    "src/memory/indexer.mjs": {
+      "sha256": "177956d456767b0bc67debe61f31da41ae924ad973c3ae64ec6ad0b34e575ec6",
+      "bytes": 14721,
+      "derivedSha256": "7ff7b43f08a55430207dd2a39fd334efb03cb656c93d45f5730744fdc4711e42"
+    },
+    "src/memory/facts.mjs": {
+      "sha256": "ed1c3080453bc9752f8752880712a98afcfe7ef527da51d4922af64797900cec",
+      "bytes": 29203,
+      "derivedSha256": "ed1c3080453bc9752f8752880712a98afcfe7ef527da51d4922af64797900cec"
+    },
+    "src/memory/hydrate.mjs": {
+      "sha256": "19c05af809923065678d161ca354a1df63e0a43b11d2dc57dee1c394a3207fd1",
+      "bytes": 7213,
+      "derivedSha256": "19c05af809923065678d161ca354a1df63e0a43b11d2dc57dee1c394a3207fd1"
+    },
+    "src/memory/bootstrap.mjs": {
+      "sha256": "96e4019335d5cd3d50c317104527b90ce3f217fd79ef148cc381157f6b9ffd61",
+      "bytes": 4442,
+      "derivedSha256": "96e4019335d5cd3d50c317104527b90ce3f217fd79ef148cc381157f6b9ffd61"
+    },
+    "src/memory/capture.js": {
+      "sha256": "d47ff0c602ac046d77ebb8409f7efafa8fbf08d1d7b6fb3ee76ab69603252ad2",
+      "bytes": 3568,
+      "derivedSha256": "d47ff0c602ac046d77ebb8409f7efafa8fbf08d1d7b6fb3ee76ab69603252ad2"
+    },
+    "src/memory/document-graph.mjs": {
+      "sha256": "2caa8aee9e4c15d9496aad2abd0ab6edc5dc755588e91f50543b9557374c37d5",
+      "bytes": 3869,
+      "derivedSha256": "2caa8aee9e4c15d9496aad2abd0ab6edc5dc755588e91f50543b9557374c37d5"
+    },
+    "src/memory/vault-ledger.mjs": {
+      "sha256": "da7cbf55d54618f6b38a209e2e1aab22036356592a8c86cdbb6a2ca6ab74aeec",
+      "bytes": 7418,
+      "derivedSha256": "da7cbf55d54618f6b38a209e2e1aab22036356592a8c86cdbb6a2ca6ab74aeec"
+    },
+    "src/memory/telemetry.mjs": {
+      "sha256": "e13e0cecd0df4af33ba5635cb2e1a2bd1cb6a1f05402dc6793057545028bdb0c",
+      "bytes": 1549,
+      "derivedSha256": "e13e0cecd0df4af33ba5635cb2e1a2bd1cb6a1f05402dc6793057545028bdb0c"
+    },
+    "migrations/0001_init.sql": {
+      "sha256": "d0e0b5125d2427b3bfea847493f4ab025d9d8f33554e48f602d4eb30816e1a5f",
+      "bytes": 1797,
+      "derivedSha256": "d0e0b5125d2427b3bfea847493f4ab025d9d8f33554e48f602d4eb30816e1a5f"
+    },
+    "migrations/0002_document_chunks.sql": {
+      "sha256": "9bbdeb66d1db30d0df48723621f944bda6d28ae6e8650391096800780ee665ea",
+      "bytes": 236,
+      "derivedSha256": "9bbdeb66d1db30d0df48723621f944bda6d28ae6e8650391096800780ee665ea"
+    },
+    "migrations/0003_sync_changes.sql": {
+      "sha256": "7533bd6324b1ffd30af6cdf980f79c743927f3c75809962c7316deb2ff0bee07",
+      "bytes": 270,
+      "derivedSha256": "7533bd6324b1ffd30af6cdf980f79c743927f3c75809962c7316deb2ff0bee07"
+    },
+    "migrations/0004_oauth.sql": {
+      "sha256": "05d3a112fabe7b60b81f3f2bc71f2a3cc83d85d4574f6c777742124e41158bb5",
+      "bytes": 869,
+      "derivedSha256": "05d3a112fabe7b60b81f3f2bc71f2a3cc83d85d4574f6c777742124e41158bb5"
+    },
+    "migrations/memory_0001.sql": {
+      "sha256": "383e69b1d67cf4287ffa1417b234acb488e5f6f7e8bcd5a3aed4d45c727dbfea",
+      "bytes": 5729,
+      "derivedSha256": "1fd77601780b106279dbd0a4d3efc62473b495529b095f74d4ed98c8c166a1f1"
+    },
+    "migrations/memory_0002.sql": {
+      "sha256": "9a23a5256c7eb4b6565938bc38f2211d0f1af82d388a303cacae51a59afceadb",
+      "bytes": 490,
+      "derivedSha256": "9a23a5256c7eb4b6565938bc38f2211d0f1af82d388a303cacae51a59afceadb"
+    },
+    "migrations/memory_0003.sql": {
+      "sha256": "4edb986b12b0cf5f78cf613535bd9e22e23a40be22d2ed74a6e3af7147e8138a",
+      "bytes": 354,
+      "derivedSha256": "4edb986b12b0cf5f78cf613535bd9e22e23a40be22d2ed74a6e3af7147e8138a"
+    },
+    "migrations/memory_0004.sql": {
+      "sha256": "4c2fdcf57a3421f0a67911132ee3eb1111815d5d237a32c548437057714dc2eb",
+      "bytes": 529,
+      "derivedSha256": "4c2fdcf57a3421f0a67911132ee3eb1111815d5d237a32c548437057714dc2eb"
+    },
+    "migrations/memory_fts.sql": {
+      "sha256": "8da700421b887772344b903d87bae60c775e6c38faaa3bba0776787741b8c09f",
+      "bytes": 842,
+      "derivedSha256": "8da700421b887772344b903d87bae60c775e6c38faaa3bba0776787741b8c09f"
+    }
+  },
+  "transformations": [
+    "Generic product/owner labels and deployment-independent defaults",
+    "Per-instance embedding model and dimensions",
+    "Explicit verified-empty context support and portable optional PDF extractor",
+    "Atomic local file/database mutation boundary, base64 text normalization and complete chunk revision preservation",
+    "MCP tool callbacks share the context mutex through asynchronous completion",
+    "No personal runtime configuration, credentials, vault data, database or source history copied; original memory-ledger format retained for import compatibility"
+  ]
+}

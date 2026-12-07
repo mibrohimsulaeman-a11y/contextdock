@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS sync_changes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  path TEXT NOT NULL,
+  operation TEXT NOT NULL CHECK(operation IN ('upsert','delete')),
+  version INTEGER NOT NULL,
+  sha256 TEXT,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

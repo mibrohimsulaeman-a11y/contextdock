@@ -1,0 +1,48 @@
+name: Dashboard browser acceptance
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dashboard-browser-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dashboard:
+    name: External synthetic browser check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install project dependencies
+        run: npm ci
+      - name: Install pinned browser tooling for CI only
+        # Official release: https://github.com/microsoft/playwright/releases/tag/v1.65.2
+        run: |
+          npm install --no-save --package-lock=false playwright@1.65.2
+          git diff --exit-code -- package.json package-lock.json
+      - name: Install Chromium and its system dependencies
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Exercise the dashboard with synthetic data
+        run: node e2e/check-dashboard.mjs
+      - name: Preserve screenshots and trace, including failures
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: contextdock-dashboard-browser-evidence
+          path: .work/ui-ci-artifacts/
+          if-no-files-found: warn
+          retention-days: 14

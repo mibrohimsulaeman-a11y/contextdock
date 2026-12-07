@@ -1,0 +1,21 @@
+{
+  "name": "contextdock",
+  "version": "0.1.0",
+  "description": "Local context and memory for MCP clients, with an owner-controlled Tailscale connection.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22.13.0" },
+  "bin": { "contextdock": "bin/contextdock.mjs" },
+  "scripts": {
+    "start": "node bin/contextdock.mjs start",
+    "setup": "node bin/contextdock.mjs init",
+    "doctor": "node bin/contextdock.mjs doctor",
+    "tailscale": "node bin/contextdock.mjs tailscale",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.0.0",
+    "zod": "4.5.4"
+  },
+  "files": ["bin/", "src/", "migrations/", "web/", "scripts/setup-lib.mjs", "README.md", "LICENSE", "SECURITY.md", "docs/"]
+}
