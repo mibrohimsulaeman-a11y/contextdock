@@ -50,7 +50,7 @@
     "src/memory/vault-ledger.mjs": {
       "sha256": "da7cbf55d54618f6b38a209e2e1aab22036356592a8c86cdbb6a2ca6ab74aeec",
       "bytes": 7418,
-      "derivedSha256": "da7cbf55d54618f6b38a209e2e1aab22036356592a8c86cdbb6a2ca6ab74aeec"
+      "derivedSha256": "f683b1207fb741768bff49c72993f48277030e382315a28caf893fe871150ed4"
     },
     "src/memory/telemetry.mjs": {
       "sha256": "e13e0cecd0df4af33ba5635cb2e1a2bd1cb6a1f05402dc6793057545028bdb0c",

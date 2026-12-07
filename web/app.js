@@ -521,7 +521,7 @@ async function onSubmit(form,event) {
 
 document.addEventListener('click',async event => {
   const nav=event.target.closest('[data-nav]');
-  if(nav){event.preventDefault();if(state.editor?.dirty){if(!await confirmAction('Leave your unsaved note?','Your unsaved edits will be lost.','Leave note'))return;state.editor=null;}navigate(nav.dataset.nav);return;}
+  if(nav){event.preventDefault();if(state.editor?.dirty&&!await confirmAction('Leave your unsaved note?','Your unsaved edits will be lost.','Leave note'))return;++state.editorRequest;state.editor=null;state.history=null;state.rename=false;navigate(nav.dataset.nav);return;}
   const memoryTab=event.target.closest('[data-memory-tab]');if(memoryTab){state.memoryTab=memoryTab.dataset.memoryTab;renderPage();$(`#memory-${state.memoryTab==='review'?'review':'facts'}-tab`)?.focus();return;}
   const client=event.target.closest('[data-client]');if(client){state.clientId=client.dataset.client;renderPage();[...document.querySelectorAll('[data-client]')].find(item=>item.dataset.client===state.clientId)?.focus();return;}
   const action=event.target.closest('[data-action]');if(action&&!action.disabled){try{await onAction(action.dataset.action,action);}catch(error){notify(error.message,true);}}

@@ -83,8 +83,12 @@ export function createVaultLedger({ store, vaultDir }) {
         fs.closeSync(fd)
         fd = null
         fs.renameSync(temp, file)
-        const dirFd = fs.openSync(parent, 'r')
-        try { fs.fsyncSync(dirFd) } finally { fs.closeSync(dirFd) }
+        // Windows cannot fsync directory handles; the file itself is flushed
+        // above before the atomic rename on every platform.
+        if (process.platform !== 'win32') {
+          const dirFd = fs.openSync(parent, 'r')
+          try { fs.fsyncSync(dirFd) } finally { fs.closeSync(dirFd) }
+        }
       } finally {
         if (fd !== null && fd !== undefined) fs.closeSync(fd)
         if (fs.existsSync(temp)) fs.unlinkSync(temp)
