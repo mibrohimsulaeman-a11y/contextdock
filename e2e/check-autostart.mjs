@@ -175,12 +175,15 @@ function nativeSnapshot(id) {
     "if($null -eq $task){[pscustomobject]@{registered=$false}|ConvertTo-Json -Compress;exit 0};" +
     '$definition=Export-ScheduledTask -TaskName ' + ps(id) + " -TaskPath '\\';[xml]$doc=$definition;" +
     '$identity=[Security.Principal.WindowsIdentity]::GetCurrent();' +
-    '$triggers=@($doc.Task.Triggers.LogonTrigger|ForEach-Object{[pscustomobject]@{userId=[string]$_.UserId;enabled=[string]$_.Enabled}});' +
-    "[pscustomobject]@{registered=$true;enabled=($task.State -ne 'Disabled');running=($task.State -eq 'Running');definition=$definition;userId=[string]$doc.Task.Principals.Principal.UserId;logonType=[string]$doc.Task.Principals.Principal.LogonType;runLevel=[string]$doc.Task.Principals.Principal.RunLevel;currentName=$identity.Name;currentSid=$identity.User.Value;triggers=$triggers;timeLimit=[string]$doc.Task.Settings.ExecutionTimeLimit;disallowBattery=[string]$doc.Task.Settings.DisallowStartIfOnBatteries;stopBattery=[string]$doc.Task.Settings.StopIfGoingOnBatteries;multipleInstances=[string]$doc.Task.Settings.MultipleInstancesPolicy}|ConvertTo-Json -Depth 6 -Compress";
+    "function Resolve-AutostartCiSid([string]$value){if([string]::IsNullOrWhiteSpace($value)){return ''};if($value -match '^S-\\d-'){return ([Security.Principal.SecurityIdentifier]::new($value)).Value};return ([Security.Principal.NTAccount]::new($value)).Translate([Security.Principal.SecurityIdentifier]).Value};" +
+    '$principalUser=[string]$doc.Task.Principals.Principal.UserId;$principalSid=Resolve-AutostartCiSid $principalUser;' +
+    '$triggers=@($doc.Task.Triggers.LogonTrigger|ForEach-Object{[pscustomobject]@{userId=[string]$_.UserId;sid=(Resolve-AutostartCiSid ([string]$_.UserId));enabled=[string]$_.Enabled}});' +
+    "[pscustomobject]@{registered=$true;enabled=($task.State -ne 'Disabled');running=($task.State -eq 'Running');definition=$definition;userId=$principalUser;principalSid=$principalSid;logonType=[string]$doc.Task.Principals.Principal.LogonType;runLevel=[string]$doc.Task.Principals.Principal.RunLevel;currentName=$identity.Name;currentSid=$identity.User.Value;triggers=$triggers;timeLimit=[string]$doc.Task.Settings.ExecutionTimeLimit;disallowBattery=[string]$doc.Task.Settings.DisallowStartIfOnBatteries;stopBattery=[string]$doc.Task.Settings.StopIfGoingOnBatteries;multipleInstances=[string]$doc.Task.Settings.MultipleInstancesPolicy}|ConvertTo-Json -Depth 6 -Compress";
   const value = JSON.parse(powershell(source).stdout.trim());
-  const names = [value.currentName, value.currentSid].filter(Boolean).map(name => name.toLowerCase());
-  const own = user => names.includes(String(user || '').toLowerCase());
-  return { id, registered: value.registered === true, nativeLoaded: value.registered === true, definitionPresent: value.registered === true, enabled: value.enabled === true, running: value.running === true, pid: 0, definitionHash: hash(value.definition || ''), userScoped: own(value.userId) && value.logonType === 'InteractiveToken' && value.runLevel === 'LeastPrivilege', loginConfigured: Array.isArray(value.triggers) && value.triggers.some(trigger => own(trigger.userId) && trigger.enabled !== 'false'), persistentSettings: value.timeLimit === 'PT0S' && value.disallowBattery === 'false' && value.stopBattery === 'false' && value.multipleInstances === 'IgnoreNew' };
+  const currentSid = String(value.currentSid || '');
+  const own = sid => typeof sid === 'string' && /^S-\d-/.test(currentSid) && sid === currentSid;
+  const identityEvidence = { principalUserId: value.userId, principalSid: value.principalSid, currentSid, logonType: value.logonType, runLevel: value.runLevel, triggers: value.triggers, timeLimit: value.timeLimit, disallowBattery: value.disallowBattery, stopBattery: value.stopBattery, multipleInstances: value.multipleInstances };
+  return { id, registered: value.registered === true, nativeLoaded: value.registered === true, definitionPresent: value.registered === true, enabled: value.enabled === true, running: value.running === true, pid: 0, definitionHash: hash(value.definition || ''), userScoped: own(value.principalSid) && value.logonType === 'InteractiveToken' && value.runLevel === 'LeastPrivilege', loginConfigured: Array.isArray(value.triggers) && value.triggers.some(trigger => own(trigger.sid) && trigger.enabled !== 'false'), persistentSettings: value.timeLimit === 'PT0S' && value.disallowBattery === 'false' && value.stopBattery === 'false' && value.multipleInstances === 'IgnoreNew', identityEvidence };
 }
 function assertNativeRemoved(id) {
   const native = nativeSnapshot(id);
@@ -190,13 +193,13 @@ function assertNativeRemoved(id) {
 }
 function assertNative(id, expectedRunning) {
   const native = nativeSnapshot(id);
+  report.nativeObservations.push({ serviceId: id, enabled: native.enabled, running: native.running, userScoped: native.userScoped, loginConfigured: native.loginConfigured, definitionSha256: native.definitionHash, identity: native.identityEvidence });
   assert.equal(native.registered, true, 'The native manager must have the registration.');
   assert.equal(native.enabled, true, 'The native startup registration must be enabled.');
   assert.equal(native.running, expectedRunning, 'Native running state must match the requested lifecycle.');
   assert.equal(native.userScoped, true, 'Native registration must use the current user without elevated execution.');
   assert.equal(native.loginConfigured, true, 'Native registration must contain the supported user-login configuration.');
   if (process.platform === 'win32') assert.equal(native.persistentSettings, true, 'Windows task must keep running on battery without a time limit or duplicate instances.');
-  report.nativeObservations.push({ serviceId: id, enabled: native.enabled, running: native.running, userScoped: native.userScoped, loginConfigured: native.loginConfigured, definitionSha256: native.definitionHash });
   return native;
 }
 
