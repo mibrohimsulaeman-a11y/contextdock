@@ -1,0 +1,56 @@
+name: native autostart
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-autostart-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native:
+    name: native (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Prepare the disposable Linux runner user manager
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          autostart_uid="$(id -u)"
+          autostart_runtime="/run/user/${autostart_uid}"
+          sudo -n systemctl start "user@${autostart_uid}.service"
+          test -S "${autostart_runtime}/bus"
+          echo "XDG_RUNTIME_DIR=${autostart_runtime}" >> "$GITHUB_ENV"
+          echo "DBUS_SESSION_BUS_ADDRESS=unix:path=${autostart_runtime}/bus" >> "$GITHUB_ENV"
+      - name: Verify real per-user native lifecycle
+        run: node e2e/check-autostart.mjs
+      - name: Upload synthetic lifecycle evidence
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: native-autostart-${{ matrix.os }}-${{ github.run_attempt }}
+          path: .work/autostart-ci-artifacts/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14

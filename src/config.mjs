@@ -3,7 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
 
-export const VERSION = '0.1.0'
+export const VERSION = '0.2.0'
 export const DEFAULT_PORTS = Object.freeze({ dashboard: 43150, mcp: 43151 })
 export const EMBEDDING_DEFAULTS = Object.freeze({
   none: { provider: 'none', baseUrl: '', model: '', dimensions: 0 },

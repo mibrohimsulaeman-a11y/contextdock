@@ -6,26 +6,43 @@ ContextDock is a self-hosted context and memory hub with an Obsidian-compatible 
 
 The same local corpus can be used from different AI accounts and clients. ContextDock does not automatically read unrelated chat histories or migrate account memory. A client must call its tools to read or save context.
 
+## Install with your AI
+
+Give an AI that has terminal access to **your computer** this prompt:
+
+> Install ContextDock from https://github.com/mibrohimsulaeman-a11y/contextdock on this computer. Read AGENTS.md and docs/ai-setup.md, enable startup at login, create or reuse my context, and verify the running application. Use my own Tailscale account for remote access. Preserve existing data and services. Help me connect my AI client, and tell me which account sign-in steps still need me.
+
+A web chat needs an authorized local computer connection to perform these steps. The repository also includes an [Indonesian copy-and-paste prompt and full AI setup guide](docs/ai-setup.md).
+
 ## Start locally
 
-Install **Node.js 22.13 or newer** and download or clone this repository. In its directory, run:
+Install **Node.js 22.13 or newer** and clone or download this repository. In its directory, run:
+
+~~~sh
+node scripts/install.mjs --autostart
+~~~
+
+This installs dependencies, creates local configuration if needed, registers startup for your current OS user, and starts ContextDock in the background. Open **http://127.0.0.1:43150**. You can close the installation terminal.
+
+Startup means **when you sign in to this computer**. Keep the checkout and Node installation in a stable location. See [supported startup managers, status, and removal](docs/setup.md#startup-at-login).
+
+The dashboard guides you through creating a context or selecting your own notes folder, choosing search settings, and connecting an AI client. No account, database service, or embedding API key is required for local keyword search.
+
+For a manual installation without startup registration:
 
 ~~~sh
 node scripts/install.mjs
 npm start
 ~~~
 
-Open **http://127.0.0.1:43150**. The dashboard guides you through creating a context or selecting your own notes folder, choosing search settings, and connecting an AI client. No account, database service, or embedding API key is required for local keyword search.
-
-Already have dependencies installed? Run npm start; it creates the private local configuration on first run.
-
-For a separate data location:
+Keep that terminal open while using the manual instance. For a separate data location, use the same --data-dir on installation and later service commands:
 
 ~~~sh
-node bin/contextdock.mjs start --data-dir "/path/to/contextdock-data"
+node scripts/install.mjs --autostart --data-dir "/path/to/contextdock-data"
+node bin/contextdock.mjs service status --data-dir "/path/to/contextdock-data"
 ~~~
 
-Use the doctor command to check your runtime, local listeners, and Tailscale. [Full setup guide](docs/setup.md).
+[Full setup guide](docs/setup.md) · [Reusable instructions for your AI client](templates/context-instructions.md)
 
 ## What it does
 

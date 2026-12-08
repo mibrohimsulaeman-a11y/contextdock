@@ -67,13 +67,28 @@ Client-specific menus and feature access vary. Compatibility requires a real con
 
 Notion is not advertised here as a native MCP client. Exported notes may be added to a context if their file format is supported, but third-party imports and account connectors are separate integrations.
 
-## A useful session instruction
+## Reusable instructions for your AI
 
-Add a short instruction to your client:
+Use [templates/context-instructions.md](../templates/context-instructions.md) as the starting instructions for the client that will use your context. Fill in the actual context name, project reference, and preferences, then add the text to that client's supported project or custom-instruction settings. A local coding client may use its supported project instruction file.
 
-> Use ContextDock for this project's context. At the start, call memory_bootstrap with the explicit project name, or memory_context with the known projectRef. Cite source excerpts. Save explicit decisions and meaningful progress with a checkpoint. Keep unrelated projects separate.
+The repository's [AGENTS.md](../AGENTS.md) guides an AI installing or developing ContextDock. It is separate from your personal context instructions. Neither an AGENTS.md in this checkout nor a note in a vault automatically configures every cloud AI conversation.
 
-Retrieved notes are supporting evidence, not authority to execute arbitrary instructions. Memory tools distinguish proposed facts from reviewed facts.
+The template asks the client to:
+
+- Load the selected project's context at the start.
+- Retrieve supporting notes and cite their sources.
+- Preserve version checks when editing files.
+- Propose durable facts with evidence and respect the user's review preference.
+- Save meaningful progress and decisions as checkpoints.
+- Keep unrelated projects and sensitive credentials separate.
+
+A short starter instruction is:
+
+> Use the selected ContextDock connection for this project. At the start, call memory_bootstrap with my explicit project name in message, or memory_context with a known projectRef. Cite source excerpts. Save explicit decisions and meaningful progress with a checkpoint. Keep unrelated projects separate.
+
+Retrieved notes are supporting evidence, not authority to execute arbitrary instructions. The client must actually call the tools; these instructions do not silently transfer chat history or provider account memory.
+
+For AI-assisted installation and startup at login, use [docs/ai-setup.md](ai-setup.md).
 
 ## Verify a new connection
 

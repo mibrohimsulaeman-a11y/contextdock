@@ -1,5 +1,7 @@
 # Contributing
 
+Repository-specific AI instructions are in [AGENTS.md](AGENTS.md). For installation rather than development, follow [the AI setup guide](docs/ai-setup.md).
+
 Use Node.js 22.13 or newer and install from the lockfile:
 
 ~~~sh

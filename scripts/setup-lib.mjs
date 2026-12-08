@@ -30,8 +30,14 @@ export function parseArgs(args) {
       throw new Error('Unknown option: --' + key)
     }
   }
-  if (positionals.length > 1) throw new Error('Expected one command; use --help')
+  if (positionals.length > (positionals[0] === 'service' ? 2 : 1)) throw new Error('Expected one command; use --help')
+  if (positionals[0] === 'service') return { command: 'service', action: positionals[1], options }
   return { command: positionals[0] || 'start', options }
+}
+
+export function shellQuote(value, platform = process.platform) {
+  const text = String(value)
+  return "'" + text.replace(/'/g, platform === 'win32' ? "''" : "'\"'\"'") + "'"
 }
 
 export function port(value, fallback) {

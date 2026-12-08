@@ -10,18 +10,87 @@ ContextDock starts on loopback. The dashboard uses port **43150** and the MCP/OA
 
 ## Install and run
 
-From a downloaded or cloned checkout:
+Clone the repository, or extract its downloaded source archive, into a folder you will keep:
+
+~~~sh
+git clone https://github.com/mibrohimsulaeman-a11y/contextdock.git
+cd contextdock
+node scripts/install.mjs --autostart
+~~~
+
+The installer installs the locked dependencies, initializes private configuration if it does not exist, registers startup for your current OS user, and starts the application. It preserves existing configuration and contexts. Open **http://127.0.0.1:43150**; the terminal can then be closed.
+
+Create a context with a clear name and description. You can create a new managed folder or connect a folder that already contains your notes. An existing folder is live data: authorized tool writes change those files. Each context gets a distinct MCP URL; use the same context URL from another client to share its corpus across accounts.
+
+An AI with access to your local terminal can do the installation using [the AI setup runbook](ai-setup.md). The repository includes [reusable context instructions](../templates/context-instructions.md) for the connected client.
+
+### Manual mode
+
+To install without startup registration:
 
 ~~~sh
 node scripts/install.mjs
 npm start
 ~~~
 
-The installer runs the lockfile-based dependency installation and creates local configuration. It does not require an embedding key, change your Tailscale account, or start a system service.
+Keep the terminal open. Ctrl+C stops this manual instance. If a background instance already occupies the same ports, stop it through the service command before starting a manual instance.
 
-Visit http://127.0.0.1:43150. Create a context with a clear name and description. You can create a new managed folder or connect a folder that already contains your notes. An existing folder is live data: authorized tool writes change those files.
+Neither installation mode requires an embedding key or changes your Tailscale account automatically.
 
-Each context gets a distinct MCP URL. Connect the desired context in your AI client. Use that same context from another client to share its corpus across accounts.
+## Startup at login
+
+The --autostart option starts ContextDock now and registers it for future logins on this computer.
+
+| Platform | Current-user startup manager |
+| --- | --- |
+| Linux | systemd user service, where a working systemd user manager is available. |
+| macOS | launchd LaunchAgent in the current user's login session. |
+| Windows | Scheduled Task for the current user's interactive login, with limited privileges. |
+
+This is user login startup, not a system-wide service before login. The computer must be awake for remote clients to use it. ContextDock does not change sleep settings or enable Linux lingering.
+
+Use these commands from the checkout:
+
+~~~sh
+node bin/contextdock.mjs service status
+node bin/contextdock.mjs service status --json
+node bin/contextdock.mjs service stop
+node bin/contextdock.mjs service start
+~~~
+
+| Command | Effect |
+| --- | --- |
+| service install | Register or refresh this installation's startup entry and start it. Existing dependencies and local configuration are required. |
+| service status | Show registration, startup, process, and application health state. |
+| service stop | Stop this installation's background process; keep its startup registration. |
+| service start | Start this installation again. |
+| service uninstall | Stop the owned background process and remove its startup registration; keep configuration, contexts, and source files. |
+
+To remove startup:
+
+~~~sh
+node bin/contextdock.mjs service uninstall
+~~~
+
+The service manager refuses unrelated or unrecognized registrations. Do not work around that refusal by deleting another application's service or ending all Node processes.
+
+Keep the checkout and Node executable available. After moving the checkout or changing the Node installation, rerun setup with --autostart and the same data directory to refresh the registration. If your Linux session has no systemd user manager, or an OS policy prevents startup registration, use manual mode and follow the reported action; a failed registration is not a successful autostart setup.
+
+When using a custom data directory, repeat it on every lifecycle command:
+
+~~~sh
+node scripts/install.mjs --autostart --data-dir "/path/to/contextdock-data"
+node bin/contextdock.mjs service status --data-dir "/path/to/contextdock-data"
+node bin/contextdock.mjs service uninstall --data-dir "/path/to/contextdock-data"
+~~~
+
+For a new installation needing different ports, set both during setup:
+
+~~~sh
+node scripts/install.mjs --autostart --dashboard-port 44150 --mcp-port 44151
+~~~
+
+The CLI uses those saved ports thereafter. Open the dashboard address printed by the command. To change ports on an existing managed installation, stop its owned service first, then rerun the installer with the same data directory and the new ports.
 
 ## Storage
 
@@ -41,6 +110,21 @@ node bin/contextdock.mjs start --data-dir "/path/to/contextdock-data"
 Configuration is stored in config.json inside that data directory. It includes private connection credentials and, if configured, an embedding-provider key. Do not commit or publish it. On systems that support POSIX modes, the configuration is created with owner-only permissions; on Windows, use a private user directory with appropriate Windows permissions.
 
 The source checkout can be replaced during updates. Keep the data directory and external notes folders.
+
+## Update an installation
+
+Keep the data directory and external notes folders. For a background installation, stop the owned service before updating source or dependencies:
+
+~~~sh
+node bin/contextdock.mjs service stop
+git pull --ff-only
+node scripts/install.mjs --autostart
+node bin/contextdock.mjs service status --json
+~~~
+
+Review and preserve any local source changes before pulling. If you use a custom data directory, add the same --data-dir to each ContextDock command above. For an archive installation, replace the source with the new release after stopping the app, then run the installer with that same data directory.
+
+Stopping first prevents dependency changes underneath a running app and ensures the next start loads the updated code. Repeating the installer alone can leave an already healthy, unchanged registration running. In manual mode, stop with Ctrl+C, update the source, rerun the installer without --autostart, and start again with the same data directory.
 
 ## Files and text extraction
 
@@ -140,4 +224,4 @@ A listening port proves a process is reachable; it does not prove every feature 
 | Semantic search unavailable | Check provider/model/key settings; keyword search can still be used. |
 | Missing context | Select the right context and inspect its source/index status. |
 
-Press Ctrl+C in the terminal that runs ContextDock to stop it. Background auto-start services are not installed automatically. Platform support must be verified on the target platform; a cross-platform path implementation alone is not a Windows or macOS end-to-end test.
+For manual mode, press Ctrl+C in the running terminal. For a background installation, use service stop or service uninstall as described above. Check service status --json to distinguish a registered entry from a healthy application. Native startup registration/start/stop tests and a real sign-out/reboot test are different evidence; report the checks actually performed.

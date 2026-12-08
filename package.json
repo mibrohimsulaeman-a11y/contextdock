@@ -1,6 +1,6 @@
 {
   "name": "contextdock",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Local context and memory for MCP clients, with an owner-controlled Tailscale connection.",
   "type": "module",
   "license": "MIT",
@@ -17,5 +17,5 @@
     "@modelcontextprotocol/server": "2.0.0",
     "zod": "4.5.4"
   },
-  "files": ["bin/", "src/", "migrations/", "web/", "scripts/setup-lib.mjs", "README.md", "LICENSE", "SECURITY.md", "docs/"]
+  "files": ["bin/", "src/", "migrations/", "web/", "scripts/", "AGENTS.md", "templates/", "README.md", "LICENSE", "SECURITY.md", "docs/"]
 }

@@ -2,20 +2,22 @@
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createConnection } from 'node:net'
 import { pathToFileURL } from 'node:url'
-import { parseArgs, port, dataDir, nodeSupported, funnelPlan, inspectFunnelRoute, funnelEnabled } from '../scripts/setup-lib.mjs'
+import { parseArgs, port, dataDir, nodeSupported, funnelPlan, inspectFunnelRoute, funnelEnabled, shellQuote } from '../scripts/setup-lib.mjs'
 
 const HELP = 'ContextDock — your context, on your computer\n\n' +
   '  contextdock start       Start the local dashboard and MCP endpoint (default)\n' +
   '  contextdock init        Create a private local configuration\n' +
   '  contextdock doctor      Check runtime, local listeners, and Tailscale\n' +
-  '  contextdock tailscale   Preview a Tailscale Funnel connection\n\n' +
+  '  contextdock tailscale   Preview a Tailscale Funnel connection\n' +
+  '  contextdock service install|start|stop|status|uninstall\n' +
+  '                          Manage startup when your OS user logs in\n\n' +
   'Options:\n' +
   '  --data-dir PATH         Separate local storage directory\n' +
   '  --dashboard-port PORT   Local dashboard port (default: 43150)\n' +
   '  --mcp-port PORT         Local MCP port (default: 43151)\n' +
   '  --https-port PORT       Funnel port: 443, 8443, or 10000 (default: 8443)\n' +
   '  --apply                 Apply the displayed Funnel plan\n' +
-  '  --json                  Machine-readable doctor result\n' +
+  '  --json                  Machine-readable doctor or service result\n' +
   '  --help                  Show this help\n\n' +
   'From a checkout: node bin/contextdock.mjs <command> [options]\n'
 
@@ -76,16 +78,32 @@ async function setPublicUrl(config, publicUrl, saveConfig) {
 }
 
 export async function main(args = process.argv.slice(2)) {
-  const { command, options } = parseArgs(args)
+  const { command, action, options } = parseArgs(args)
   if (options.help || command === 'help') { console.log(HELP); return }
-  if (!['start', 'init', 'doctor', 'tailscale'].includes(command)) throw new Error('Unknown command: ' + command + '. Use --help.')
+  if (!['start', 'init', 'doctor', 'tailscale', 'service'].includes(command)) throw new Error('Unknown command: ' + command + '. Use --help.')
   if (!nodeSupported()) throw new Error('ContextDock needs Node.js 22.13 or newer. Install a current Node.js LTS release.')
   if (options.apply && command !== 'tailscale') throw new Error('--apply is only valid for tailscale')
-  if (options.json && command !== 'doctor') throw new Error('--json is only valid for doctor')
+  if (options.json && !['doctor', 'service'].includes(command)) throw new Error('--json is only valid for doctor or service')
   if (options['https-port'] && command !== 'tailscale') throw new Error('--https-port is only valid for tailscale')
   const { loadConfig, saveConfig, defaultDataDir } = await import('../src/config.mjs')
   const chosenDir = options['data-dir'] ? dataDir(options['data-dir']) : defaultDataDir()
   const config = await loadConfig({ dataDir: chosenDir, create: command === 'start' || command === 'init' })
+  if (command === 'service') {
+    if (options['dashboard-port'] || options['mcp-port']) throw new Error('Stop the owned service, then set ports with init before starting it again.')
+    const { service } = await import('../scripts/autostart.mjs')
+    const result = await service(action, { dataDir: chosenDir, config })
+    if (options.json) console.log(JSON.stringify(result, null, 2))
+    else {
+      console.log('Autostart: ' + (result.installed ? (result.enabled ? 'enabled at user login' : 'installed, disabled') : 'not installed'))
+      console.log('Managed app: ' + (result.healthy ? 'running and healthy' : result.running ? 'running, health check failed' : 'stopped'))
+      if (result.serviceId) console.log('Service: ' + result.serviceId + ' (' + result.manager + ')')
+      if (result.dashboardUrl) console.log('Dashboard: ' + result.dashboardUrl)
+      console.log('Data directory: ' + result.dataDir)
+      if (action === 'uninstall') console.log('Autostart removed. Your configuration and contexts were kept.')
+      if (action === 'stop' && result.installed) console.log('Stopped for this session. Autostart remains enabled for your next login.')
+    }
+    return result
+  }
   if (command === 'doctor') {
     let ts
     try {
@@ -117,14 +135,18 @@ export async function main(args = process.argv.slice(2)) {
   if (!config) throw new Error('Run contextdock init first, then configure Tailscale.')
   if (options['dashboard-port'] || options['mcp-port']) {
     if (!['start', 'init'].includes(command)) throw new Error('Set local ports with init or start before configuring Tailscale')
-    config.dashboardPort = port(options['dashboard-port'], config.dashboardPort)
-    config.mcpPort = port(options['mcp-port'], config.mcpPort)
-    if (config.dashboardPort === config.mcpPort) throw new Error('Dashboard and MCP ports must be different')
+    const dashboardPort = port(options['dashboard-port'], config.dashboardPort)
+    const mcpPort = port(options['mcp-port'], config.mcpPort)
+    if (dashboardPort === mcpPort) throw new Error('Dashboard and MCP ports must be different')
+    const { assertPortsCanChange } = await import('../scripts/autostart.mjs')
+    await assertPortsCanChange(config, dashboardPort, mcpPort)
+    config.dashboardPort = dashboardPort
+    config.mcpPort = mcpPort
     await saveConfig(config)
   }
   if (command === 'init') {
     console.log('ContextDock is ready at ' + chosenDir)
-    console.log('Start: node bin/contextdock.mjs start' + (options['data-dir'] ? ' --data-dir "' + chosenDir + '"' : ''))
+    console.log('Start' + (process.platform === 'win32' ? ' (PowerShell)' : '') + ': node bin/contextdock.mjs start' + (options['data-dir'] ? ' --data-dir ' + shellQuote(chosenDir) : ''))
     console.log('Dashboard: http://127.0.0.1:' + config.dashboardPort)
     console.log('Choose a new context or an existing notes folder in the dashboard.')
     return
