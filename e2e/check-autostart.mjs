@@ -74,19 +74,32 @@ function service(action, options) {
   if (result.code !== 0) return result;
   try { return JSON.parse(result.stdout.trim()); } catch { throw new Error('service ' + action + ' did not return a JSON result.'); }
 }
+function errorDetails(error, depth = 0) {
+  if (!error || typeof error !== 'object') return { message: String(error) };
+  const details = { name: error.name, message: error.message, stack: String(error.stack || '').slice(0, 6000) };
+  if (error.code !== undefined) details.code = error.code;
+  if (error.endpoint) details.endpoint = error.endpoint;
+  if (error.cause && depth < 2) details.cause = errorDetails(error.cause, depth + 1);
+  return details;
+}
+async function probeFetch(url, options = {}) {
+  // Native commands block this process; do not reuse a socket across that pause.
+  try { return await fetch(url, { ...options, headers: { ...options.headers, Connection: 'close' } }); }
+  catch (error) { error.endpoint = url; throw error; }
+}
 async function waitFor(description, predicate, timeout = 30000) {
   const until = Date.now() + timeout;
   let last;
   while (Date.now() < until) {
-    try { const result = await predicate(); if (result) return result; } catch (error) { last = error.message; }
+    try { const result = await predicate(); if (result) return result; } catch (error) { last = error; }
     await delay(300);
   }
-  throw new Error('Timed out waiting for ' + description + (last ? ': ' + last : ''));
+  throw new Error('Timed out waiting for ' + description + (last ? ': ' + last.message : ''), { cause: last });
 }
 async function check(name, action) {
   const started = Date.now();
   try { await action(); report.checks.push({ name, status: 'PASS', durationMs: Date.now() - started }); }
-  catch (error) { report.checks.push({ name, status: 'FAIL', error: error.message, durationMs: Date.now() - started }); throw error; }
+  catch (error) { report.checks.push({ name, status: 'FAIL', error: error.message, details: errorDetails(error), durationMs: Date.now() - started }); throw error; }
 }
 async function freePort() {
   const server = net.createServer();
@@ -105,7 +118,7 @@ async function listening(port) {
   });
 }
 async function health(role, port) {
-  const response = await fetch('http://127.0.0.1:' + port + '/health', { signal: AbortSignal.timeout(2000) });
+  const response = await probeFetch('http://127.0.0.1:' + port + '/health', { signal: AbortSignal.timeout(2000) });
   assert.equal(response.status, 200, role + ' health must return HTTP 200.');
   const value = await response.json();
   assert.equal(value.app, 'contextdock');
@@ -125,7 +138,7 @@ function preservedData() {
   }
 }
 async function createContextFixture() {
-  const response = await fetch('http://127.0.0.1:' + ports.dashboard + '/api/contexts', {
+  const response = await probeFetch('http://127.0.0.1:' + ports.dashboard + '/api/contexts', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name: 'Native startup CI', description: 'Synthetic context retained across service lifecycle.' }),
     signal: AbortSignal.timeout(15000),
@@ -144,7 +157,7 @@ async function createContextFixture() {
   configHash = hash(fs.readFileSync(path.join(dataDir, 'config.json')));
 }
 async function assertContextAvailable() {
-  const response = await fetch('http://127.0.0.1:' + ports.dashboard + '/api/contexts', { signal: AbortSignal.timeout(3000) });
+  const response = await probeFetch('http://127.0.0.1:' + ports.dashboard + '/api/contexts', { signal: AbortSignal.timeout(3000) });
   assert.equal(response.status, 200);
   const value = await response.json();
   assert.equal(value.contexts.some(context => context.id === contextFixture.id), true, 'The running app must expose the same saved context after restart.');
@@ -366,6 +379,7 @@ try {
 } catch (error) {
   report.status = 'FAIL';
   report.errors.push(error.message);
+  report.failure = errorDetails(error);
   process.exitCode = 1;
 } finally {
   report.cleanup = { applicationRemoved: false, sentinelRemoved: false, fixtureRemoved: false };
