@@ -45,7 +45,7 @@ The --autostart option starts ContextDock now and registers it for future logins
 | --- | --- |
 | Linux | systemd user service, where a working systemd user manager is available. |
 | macOS | launchd LaunchAgent in the current user's login session. |
-| Windows | Scheduled Task for the current user's interactive login, with limited privileges. |
+| Windows | Scheduled Task for the current user's interactive login, requesting limited privileges. |
 
 This is user login startup, not a system-wide service before login. The computer must be awake for remote clients to use it. ContextDock does not change sleep settings or enable Linux lingering.
 
